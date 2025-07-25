@@ -8,27 +8,27 @@ export class UserService {
   constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
 
   async createUser(email: string, password: string): Promise<UserDocument> {
-    const new_user = new this.userModel({ 
-      email: email, 
-      password: password 
-    })
-    return new_user.save() 
+    const new_user = new this.userModel({
+      email: email,
+      password: password,
+    });
+    return new_user.save();
+  }
+
+  async findUserByEmail(email: string): Promise<UserDocument | null> {
+    return this.userModel.findOne({ email: email }).exec();
   }
 
   async findUserById(userId: string): Promise<UserDocument | null> {
-    return this.userModel
-      .findById(userId)
-      .exec()
+    return this.userModel.findById(userId).exec();
   }
 
-  async addTaskToUser(userId: string, taskId: string): Promise<UserDocument | null> {
+  async addTaskToUser(
+    userId: string,
+    taskId: string,
+  ): Promise<UserDocument | null> {
     return this.userModel
-      .findByIdAndUpdate(
-        userId,
-        { $push: { tasks: taskId } },
-        { new: true }
-      )
+      .findByIdAndUpdate(userId, { $push: { tasks: taskId } }, { new: true })
       .exec();
   }
-
 }

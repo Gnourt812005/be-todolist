@@ -3,7 +3,13 @@ import { ResponseTaskDto } from './response-task.dto';
 import { PartialType, PickType } from '@nestjs/swagger';
 // import { PartialType } from '@nestjs/mapped-types';
 
-export class CreateTaskDto extends PickType(ResponseTaskDto, ["title", "desciption", "completed", "startAt", "endAt"]) {}
+export class CreateTaskDto extends PickType(ResponseTaskDto, [
+  'title',
+  'desciption',
+  'completed',
+  'startAt',
+  'endAt',
+]) {}
 
 // export class CreateTaskDto {
 //   @IsString()

@@ -8,42 +8,44 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 
 @Injectable()
 export class TaskService {
-  constructor(@InjectModel(Task.name) private taskModel: Model<TaskDocument>) { }
+  constructor(@InjectModel(Task.name) private taskModel: Model<TaskDocument>) {}
   async findAllByUser(
     userId: string,
-    completed?: boolean
+    completed?: boolean,
   ): Promise<TaskDocument[]> {
-    let filter: any = { users: userId }
+    let filter: any = { users: userId };
     if (completed !== undefined) {
       filter.completed = completed;
     }
-    return this.taskModel
-      .find(filter).exec()
+    return this.taskModel.find(filter).exec();
   }
 
-  async create(userId: string, newTask: CreateTaskDto): Promise<TaskDocument | null> {
+  async create(
+    userId: string,
+    newTask: CreateTaskDto,
+  ): Promise<TaskDocument | null> {
     const task = new this.taskModel({
       ...newTask,
-      users: userId
+      users: userId,
     });
-    return task.save()
+    return task.save();
   }
 
-  async update(taskId: string, userId: string, updateTask: UpdateTaskDto): Promise<TaskDocument | null> {
+  async update(
+    taskId: string,
+    userId: string,
+    updateTask: UpdateTaskDto,
+  ): Promise<TaskDocument | null> {
     return this.taskModel
-      .findByIdAndUpdate(
-        { _id: taskId, users: userId },
-        updateTask,
-        { new: true }
-      )
-      .exec()
+      .findByIdAndUpdate({ _id: taskId, users: userId }, updateTask, {
+        new: true,
+      })
+      .exec();
   }
 
   async remove(taskId: string, userId: string): Promise<TaskDocument | null> {
     return this.taskModel
-      .findByIdAndDelete(
-        { _id: taskId, users: userId },
-      )
-      .exec()
+      .findByIdAndDelete({ _id: taskId, users: userId })
+      .exec();
   }
 }

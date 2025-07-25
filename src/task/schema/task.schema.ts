@@ -1,13 +1,13 @@
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import mongoose, { HydratedDocument, Types } from "mongoose";
-import { User } from "src/user/schema/user.schema";
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import mongoose, { HydratedDocument, Types } from 'mongoose';
+import { User } from 'src/user/schema/user.schema';
 export type TaskDocument = HydratedDocument<Task>;
 
 @Schema()
 export class Task {
   @Prop({
     required: true,
-    trim: true 
+    trim: true,
   })
   title: string;
 
@@ -15,22 +15,22 @@ export class Task {
   description: string;
 
   @Prop({})
-  completed: boolean
+  completed: boolean;
 
-  @Prop({ 
+  @Prop({
     type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
-    default: []
+    default: [],
   })
   users: Types.ObjectId | User;
 
   @Prop({ default: Date.now })
   startAt: Date;
-  
+
   @Prop({ default: Date.now })
   enddAt: Date;
-  
+
   @Prop({ default: Date.now })
   createdAt: Date;
 }
 
-export const TaskSchema = SchemaFactory.createForClass(Task)
+export const TaskSchema = SchemaFactory.createForClass(Task);
