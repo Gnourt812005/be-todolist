@@ -46,16 +46,16 @@ export class AuthService {
 
   async signUp(signUpDto: SignUpDto): Promise<AuthResponseDto> {
     const user = await this.userService.findUserByEmail(signUpDto.email);
-    console.log(user)
+    console.log(user);
     if (user) {
       throw new UnauthorizedException('User existed');
     }
 
-    const encodePassword = await bcrypt.hash(signUpDto.password, 10)
+    const encodePassword = await bcrypt.hash(signUpDto.password, 10);
 
     const newUser = await this.userService.createUser(
       signUpDto.email,
-      encodePassword
+      encodePassword,
     );
 
     const payload = {
