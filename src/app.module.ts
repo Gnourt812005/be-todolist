@@ -45,7 +45,9 @@ import { MyLoggerModule } from './my-logger/my-logger.module';
     },
     {
       provide: APP_PIPE,
-      useClass: ValidationPipe
+      useFactory: () => new ValidationPipe({
+        transform: true,
+      })
     },
     {
       provide: APP_INTERCEPTOR,
