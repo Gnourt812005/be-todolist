@@ -12,6 +12,9 @@ import { ConfigModule } from '@nestjs/config';
 import { MongodbModule } from './mongodb/mongodb.module';
 import { AuthGuard } from './auth/auth.guard';
 import { JwtModule } from '@nestjs/jwt';
+import { TimeLoggerInterceptor } from './time-logger/time-logger.interceptor';
+import { GlobalExceptionFilterFilter } from './global-exception-filter/global-exception-filter.filter';
+import { MyLoggerModule } from './my-logger/my-logger.module';
 
 @Module({
   imports: [
@@ -31,6 +34,7 @@ import { JwtModule } from '@nestjs/jwt';
       signOptions: { expiresIn: '1h' },
       global: true,
     }),
+    MyLoggerModule,
   ],
   controllers: [AppController],
   providers: [
@@ -42,6 +46,14 @@ import { JwtModule } from '@nestjs/jwt';
     {
       provide: APP_PIPE,
       useClass: ValidationPipe
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TimeLoggerInterceptor
+    },
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilterFilter
     }
   ],
 })
