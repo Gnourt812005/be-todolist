@@ -22,7 +22,7 @@ import { JwtModule } from '@nestjs/jwt';
     }),
     // MongooseModule.forRoot(process.env.DATABASE_URL as string),
     MongodbModule.forRoot({
-      url: process.env.DATABASE_URL as string
+      url: process.env.DATABASE_URL as string,
     }),
     TaskModule,
     UserModule,
@@ -30,7 +30,7 @@ import { JwtModule } from '@nestjs/jwt';
     JwtModule.register({
       secret: (process.env.JWT_SECRET as string) || '123456',
       signOptions: { expiresIn: '1h' },
-      global: true
+      global: true,
     }),
   ],
   controllers: [AppController],
@@ -38,8 +38,8 @@ import { JwtModule } from '@nestjs/jwt';
     AppService,
     {
       provide: APP_GUARD,
-      useClass: AuthGuard
-    }
+      useClass: AuthGuard,
+    },
   ],
 })
 export class AppModule {}

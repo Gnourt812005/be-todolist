@@ -1,3 +1,3 @@
 export interface MongodbConfig {
-  url: string
+  url: string;
 }

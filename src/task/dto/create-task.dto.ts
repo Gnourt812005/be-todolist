@@ -5,7 +5,7 @@ import { PartialType, PickType } from '@nestjs/swagger';
 
 export class CreateTaskDto extends PickType(ResponseTaskDto, [
   'title',
-  'desciption',
+  'description',
   'completed',
   'startAt',
   'endAt',

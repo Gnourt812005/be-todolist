@@ -5,9 +5,7 @@ import { UserModule } from 'src/user/user.module';
 import { JwtModule } from '@nestjs/jwt';
 
 @Module({
-  imports: [
-    UserModule,
-  ],
+  imports: [UserModule],
   controllers: [AuthController],
   providers: [AuthService],
 })

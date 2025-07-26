@@ -19,7 +19,6 @@ export class Task {
 
   @Prop({
     type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
-    default: [],
   })
   users: Types.ObjectId | User;
 
@@ -27,7 +26,7 @@ export class Task {
   startAt: Date;
 
   @Prop({ default: Date.now })
-  enddAt: Date;
+  endAt: Date;
 
   @Prop({ default: Date.now })
   createdAt: Date;

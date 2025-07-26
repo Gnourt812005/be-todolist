@@ -8,19 +8,16 @@ export class MongodbModule {
   static forRoot(config: MongodbConfig): DynamicModule {
     return {
       module: MongodbModule,
-      imports: [
-        MongooseModule.forRoot(config.url)
-      ],
+      imports: [MongooseModule.forRoot(config.url)],
       providers: [
         {
           provide: 'MONGODB_CONFIG',
-          useValue: config 
+          useValue: config,
         },
-        MongodbService
+        MongodbService,
       ],
       exports: [MongodbService],
-      global: true 
-    }
+      global: true,
+    };
   }
-
 }
