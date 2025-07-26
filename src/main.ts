@@ -10,6 +10,7 @@ async function bootstrap() {
     .setTitle('Swagger example')
     .setDescription('The API Docs')
     .setVersion('1.0')
+    .addBearerAuth()
     // .addTag('cats')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);

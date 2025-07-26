@@ -11,6 +11,8 @@ import { AuthModule } from './auth/auth.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import { MongodbModule } from './mongodb/mongodb.module';
+import { AuthGuard } from './auth/auth.guard';
+import { JwtModule } from '@nestjs/jwt';
 
 @Module({
   imports: [
@@ -18,9 +20,6 @@ import { MongodbModule } from './mongodb/mongodb.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    // MongooseModule.forRoot(
-    //   'mongodb+srv://txt812005:todolist@db-todolist.4enkypn.mongodb.net/todolist?retryWrites=true&w=majority&appName=db-todolist',
-    // ),
     // MongooseModule.forRoot(process.env.DATABASE_URL as string),
     MongodbModule.forRoot({
       url: process.env.DATABASE_URL as string
@@ -28,8 +27,19 @@ import { MongodbModule } from './mongodb/mongodb.module';
     TaskModule,
     UserModule,
     AuthModule,
+    JwtModule.register({
+      secret: (process.env.JWT_SECRET as string) || '123456',
+      signOptions: { expiresIn: '1h' },
+      global: true
+    }),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard
+    }
+  ],
 })
 export class AppModule {}
