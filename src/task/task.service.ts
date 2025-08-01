@@ -3,7 +3,7 @@ import { CreateTaskDto } from './dtos/create-task.dto';
 import { UpdateTaskDto } from './dtos/update-task.dto';
 import { plainToClass } from 'class-transformer';
 import { ResponseTaskDto } from './dtos/response-task.dto';
-import { UserService } from 'src/user/user.service';
+// import { UserService } from 'src/user/user.service';
 import { ITaskRepository } from './interfaces/i-task-repository.interface';
 import { TaskModel } from './models/task.model';
 
@@ -11,7 +11,7 @@ import { TaskModel } from './models/task.model';
 export class TaskService {
   constructor(
     @Inject('ITaskRepository') private taskRepository: ITaskRepository,
-    private userService: UserService
+    // private userService: UserService
   ) {}
 
   async findAllByUser(
@@ -40,7 +40,7 @@ export class TaskService {
     const createdTask = await this.taskRepository.create(taskModel);
     
     if (createdTask) {
-      await this.userService.addTaskToUser(userId, createdTask.id);
+      // await this.userService.addTaskToUser(userId, createdTask.id);
       return this.convertToResponseDto(createdTask);
     }
     

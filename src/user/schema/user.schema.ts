@@ -16,12 +16,6 @@ export class User {
   @Prop({ required: true })
   password: string;
 
-  @Prop({
-    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Task' }],
-    default: [],
-  })
-  tasks: Types.ObjectId[] | Task[];
-
   @Prop({ default: Date.now })
   createdAt: Date;
 }

@@ -1,22 +1,40 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
-import { UserService } from 'src/user/user.service';
-
 import { SignInDto } from './dto/signin.dto';
 import { AuthResponseDto } from './dto/auth-response-dto';
 import { SignUpDto } from './dto/signup.dto';
+import { IUserRepository } from 'src/user/interfaces/i-user-repository.interface';
+import { UserModel } from 'src/user/models/user.model';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly userService: UserService,
     private readonly jwtService: JwtService,
+    @Inject("IUserRepository")
+    private userRepository: IUserRepository
   ) {}
 
+  private signToken(user: UserModel): AuthResponseDto {
+    const payload = {
+      id: user.id.toString(),
+      email: user.email,
+    };
+
+    const token = this.jwtService.sign(payload);
+
+    return {
+      user: {
+        id: user.id.toString(),
+        email: user.email,
+      },
+      token: token,
+    };
+  }
+
   async signIn(signInDto: SignInDto): Promise<AuthResponseDto> {
-    const user = await this.userService.findUserByEmail(signInDto.email);
+    const user = await this.userRepository.getByEmail(signInDto.email)
 
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -28,24 +46,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const payload = {
-      sub: user._id.toString(),
-      email: user.email,
-    };
-
-    const token = this.jwtService.sign(payload);
-
-    return {
-      user: {
-        id: user._id.toString(),
-        email: user.email,
-      },
-      token: token,
-    };
+    return this.signToken(user)
   }
 
   async signUp(signUpDto: SignUpDto): Promise<AuthResponseDto> {
-    const user = await this.userService.findUserByEmail(signUpDto.email);
+    const user = await this.userRepository.getByEmail(signUpDto.email)
     console.log(user);
     if (user) {
       throw new UnauthorizedException('User existed');
@@ -53,24 +58,15 @@ export class AuthService {
 
     const encodePassword = await bcrypt.hash(signUpDto.password, 10);
 
-    const newUser = await this.userService.createUser(
-      signUpDto.email,
-      encodePassword,
-    );
+    const newUser = await this.userRepository.create(new UserModel({
+      email: signUpDto.email,
+      password: encodePassword,
+    }))
 
-    const payload = {
-      sub: newUser._id.toString(),
-      email: newUser.email,
-    };
+    if (newUser === null) {
+      throw new InternalServerErrorException("Create user failed");
+    }
 
-    const token = this.jwtService.sign(payload);
-
-    return {
-      user: {
-        id: newUser._id.toString(),
-        email: newUser.email,
-      },
-      token: token,
-    };
+    return this.signToken(newUser);
   }
 }
