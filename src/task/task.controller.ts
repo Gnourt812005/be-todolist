@@ -11,10 +11,10 @@ import {
   Req,
 } from '@nestjs/common';
 import { TaskService } from './task.service';
-import { CreateTaskDto } from './dto/create-task.dto';
-import { UpdateTaskDto } from './dto/update-task.dto';
-import { ResponseTaskDto } from './dto/response-task.dto';
-import { DeleteTaskDto } from './dto/delete-task.dto';
+import { CreateTaskDto } from './dtos/create-task.dto';
+import { UpdateTaskDto } from './dtos/update-task.dto';
+import { ResponseTaskDto } from './dtos/response-task.dto';
+import { DeleteTaskDto } from './dtos/delete-task.dto';
 import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('task')

@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { Task, TaskDocument } from './schema/task.schema';
+import { Task, TaskDocument } from './schemas/task.schema';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { CreateTaskDto } from './dto/create-task.dto';
-import { UpdateTaskDto } from './dto/update-task.dto';
+import { CreateTaskDto } from './dtos/create-task.dto';
+import { UpdateTaskDto } from './dtos/update-task.dto';
 import { plainToClass } from 'class-transformer';
-import { ResponseTaskDto } from './dto/response-task.dto';
+import { ResponseTaskDto } from './dtos/response-task.dto';
 import { UserService } from 'src/user/user.service';
 
 @Injectable()
@@ -24,8 +24,9 @@ export class TaskService {
       filter.completed = completed;
     }
 
-    const tasks = this.taskModel.find(filter).exec();
-    return (await tasks).map((task) =>
+    const tasks = await this.taskModel.find(filter).exec();
+    console.log(tasks)
+    return (tasks).map((task) =>
       plainToClass(ResponseTaskDto, task.toObject()),
     );
   }
