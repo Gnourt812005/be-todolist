@@ -4,6 +4,7 @@ import { TaskService } from './task.service';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Task, TaskSchema } from './schemas/task.schema';
 import { UserModule } from 'src/user/user.module';
+import { TaskRepository } from './repositories/task.repository';
 
 @Module({
   imports: [
@@ -11,6 +12,12 @@ import { UserModule } from 'src/user/user.module';
     UserModule
   ],
   controllers: [TaskController],
-  providers: [TaskService],
+  providers: [
+    TaskService, 
+    {
+      provide: 'ITaskRepository',
+      useClass: TaskRepository,
+    }
+  ],
 })
 export class TaskModule {}

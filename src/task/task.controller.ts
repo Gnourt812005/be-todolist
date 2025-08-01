@@ -38,10 +38,10 @@ export class TaskController {
     @Req() request: Request
   ): Promise<ResponseTaskDto | null> {
     const userId = request['userId'];
-    const res = this.taskService.create(userId, new_obj);
+    const res = await this.taskService.create(userId, new_obj);
     if (res)
       return res
-    throw new HttpException("Task now found", 404) 
+    throw new HttpException("Task not found", 404) 
   }
 
   @Put(':id')
@@ -51,9 +51,9 @@ export class TaskController {
     @Req() request: Request
   ): Promise<ResponseTaskDto | null> {
     const userId = request['userId'];
-    const res = this.taskService.update(taskId, userId, update_obj);
+    const res = await this.taskService.update(taskId, userId, update_obj);
     if (res) return res
-    throw new HttpException("Task now found", 404) 
+    throw new HttpException("Task not found", 404) 
   }
 
   @Delete()

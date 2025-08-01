@@ -1,47 +1,50 @@
-import { Injectable } from '@nestjs/common';
-import { Task, TaskDocument } from './schemas/task.schema';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-
+import { Injectable, Inject } from '@nestjs/common';
 import { CreateTaskDto } from './dtos/create-task.dto';
 import { UpdateTaskDto } from './dtos/update-task.dto';
 import { plainToClass } from 'class-transformer';
 import { ResponseTaskDto } from './dtos/response-task.dto';
 import { UserService } from 'src/user/user.service';
+import { ITaskRepository } from './interfaces/i-task-repository.interface';
+import { TaskModel } from './models/task.model';
 
 @Injectable()
 export class TaskService {
   constructor(
-    @InjectModel(Task.name) private taskModel: Model<TaskDocument>,
+    @Inject('ITaskRepository') private taskRepository: ITaskRepository,
     private userService: UserService
   ) {}
+
   async findAllByUser(
     userId: string,
     completed?: boolean,
   ): Promise<ResponseTaskDto[]> {
-    let filter: any = { users: userId };
-    if (completed !== undefined) {
-      filter.completed = completed;
-    }
-
-    const tasks = await this.taskModel.find(filter).exec();
-    console.log(tasks)
-    return (tasks).map((task) =>
-      plainToClass(ResponseTaskDto, task.toObject()),
-    );
+    const tasks = await this.taskRepository.getAllByUserId(userId, completed);
+    
+    return tasks.map((task) => this.convertToResponseDto(task));
   }
 
   async create(
     userId: string,
     newTask: CreateTaskDto,
   ): Promise<ResponseTaskDto | null> {
-    const task = new this.taskModel({
-      ...newTask,
+    const taskModel = new TaskModel({
+      title: newTask.title,
+      description: newTask.description,
+      completed: newTask.completed,
       users: userId,
+      startAt: newTask.startAt ? new Date(newTask.startAt) : new Date(),
+      endAt: newTask.endAt ? new Date(newTask.endAt) : new Date(),
+      createdAt: new Date(),
     });
-    const res = await task.save();
-    this.userService.addTaskToUser(userId, res._id.toString())
-    return plainToClass(ResponseTaskDto, res.toObject());
+
+    const createdTask = await this.taskRepository.create(taskModel);
+    
+    if (createdTask) {
+      await this.userService.addTaskToUser(userId, createdTask.id);
+      return this.convertToResponseDto(createdTask);
+    }
+    
+    return null;
   }
 
   async update(
@@ -49,24 +52,50 @@ export class TaskService {
     userId: string,
     updateTask: UpdateTaskDto,
   ): Promise<ResponseTaskDto | null> {
-    const task = await this.taskModel
-      .findByIdAndUpdate({ _id: taskId, users: userId }, updateTask, {
-        new: true,
-      })
-      .exec();
-    if (task) return plainToClass(ResponseTaskDto, task.toObject());
-    else {
+    const existingTask = await this.taskRepository.getByIdAndUserId(taskId, userId);
+    
+    if (!existingTask) {
       return null;
     }
+
+    const updatedTaskModel = new TaskModel({
+      id: taskId,
+      title: updateTask.title ?? existingTask.title,
+      description: updateTask.description ?? existingTask.description,
+      completed: updateTask.completed ?? existingTask.completed,
+      users: userId,
+      startAt: updateTask.startAt ? new Date(updateTask.startAt) : existingTask.startAt,
+      endAt: updateTask.endAt ? new Date(updateTask.endAt) : existingTask.endAt,
+      createdAt: existingTask.createdAt,
+    });
+
+    const updatedTask = await this.taskRepository.update(updatedTaskModel);
+    
+    if (updatedTask) {
+      return this.convertToResponseDto(updatedTask);
+    }
+    
+    return null;
   }
 
   async remove(taskId: string, userId: string): Promise<ResponseTaskDto | null> {
-    const task = await this.taskModel
-      .findByIdAndDelete({ _id: taskId, users: userId })
-      .exec();
-    if (task) return plainToClass(ResponseTaskDto, task.toObject());
-    else {
-      return null;
+    const deletedTask = await this.taskRepository.deleteByIdAndUserId(taskId, userId);
+    
+    if (deletedTask) {
+      return this.convertToResponseDto(deletedTask);
     }
+    
+    return null;
+  }
+
+  private convertToResponseDto(task: TaskModel): ResponseTaskDto {
+    return plainToClass(ResponseTaskDto, {
+      id: task.id,
+      title: task.title,
+      description: task.description,
+      completed: task.completed,
+      startAt: task.startAt.toISOString(),
+      endAt: task.endAt.toISOString(),
+    });
   }
 }
