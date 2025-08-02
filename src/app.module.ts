@@ -39,10 +39,10 @@ import { MyLoggerModule } from './my-logger/my-logger.module';
   controllers: [AppController],
   providers: [
     AppService,
-    {
-      provide: APP_GUARD,
-      useClass: AuthGuard,
-    },
+    // {
+    //   provide: APP_GUARD,
+    //   useClass: AuthGuard,
+    // },
     {
       provide: APP_PIPE,
       useFactory: () => new ValidationPipe({
