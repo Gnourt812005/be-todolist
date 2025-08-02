@@ -6,6 +6,7 @@ import { ResponseTaskDto } from './dtos/response-task.dto';
 // import { UserService } from 'src/user/user.service';
 import { ITaskRepository } from './interfaces/i-task-repository.interface';
 import { TaskModel } from './models/task.model';
+import { TaskMapper } from './mapper/task.mapper';
 
 @Injectable()
 export class TaskService {
@@ -20,28 +21,31 @@ export class TaskService {
   ): Promise<ResponseTaskDto[]> {
     const tasks = await this.taskRepository.getAllByUserId(userId, completed);
     
-    return tasks.map((task) => this.convertToResponseDto(task));
+    return tasks.map((task) => TaskMapper.convertModelToDto(task));
+    // return tasks.map((task) => this.convertToResponseDto(task));
   }
 
   async create(
     userId: string,
     newTask: CreateTaskDto,
   ): Promise<ResponseTaskDto | null> {
-    const taskModel = new TaskModel({
-      title: newTask.title,
-      description: newTask.description,
-      completed: newTask.completed,
-      users: userId,
-      startAt: newTask.startAt ? new Date(newTask.startAt) : new Date(),
-      endAt: newTask.endAt ? new Date(newTask.endAt) : new Date(),
-      createdAt: new Date(),
-    });
+    const taskModel = TaskMapper.convertDtoToModel(newTask, userId);
+    // const taskModel = new TaskModel({
+    //   title: newTask.title,
+    //   description: newTask.description,
+    //   completed: newTask.completed,
+    //   users: userId,
+    //   startAt: newTask.startAt ? new Date(newTask.startAt) : new Date(),
+    //   endAt: newTask.endAt ? new Date(newTask.endAt) : new Date(),
+    //   createdAt: new Date(),
+    // });
 
     const createdTask = await this.taskRepository.create(taskModel);
     
     if (createdTask) {
       // await this.userService.addTaskToUser(userId, createdTask.id);
-      return this.convertToResponseDto(createdTask);
+      return TaskMapper.convertModelToDto(createdTask)
+      // return this.convertToResponseDto(createdTask);
     }
     
     return null;
@@ -72,7 +76,8 @@ export class TaskService {
     const updatedTask = await this.taskRepository.update(updatedTaskModel);
     
     if (updatedTask) {
-      return this.convertToResponseDto(updatedTask);
+      return TaskMapper.convertModelToDto(updatedTask)
+      // return this.convertToResponseDto(updatedTask);
     }
     
     return null;
@@ -82,7 +87,8 @@ export class TaskService {
     const deletedTask = await this.taskRepository.deleteByIdAndUserId(taskId, userId);
     
     if (deletedTask) {
-      return this.convertToResponseDto(deletedTask);
+      return TaskMapper.convertModelToDto(deletedTask)
+      // return this.convertToResponseDto(deletedTask);
     }
     
     return null;

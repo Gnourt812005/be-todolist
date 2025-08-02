@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 import { Task, TaskDocument } from '../schemas/task.schema';
 import { ITaskRepository } from '../interfaces/i-task-repository.interface';
 import { TaskModel } from '../models/task.model';
+import { TaskMapper } from '../mapper/task.mapper';
 
 @Injectable()
 export class TaskRepository implements ITaskRepository {
@@ -19,17 +20,20 @@ export class TaskRepository implements ITaskRepository {
     }
     
     const tasks = await this.taskModel.find(query).exec();
-    return tasks.map(task => this.convertToModel(task));
+    return tasks.map(task => TaskMapper.convertSchemaToModel(task));
+    // return tasks.map(task => this.convertToModel(task));
   }
 
   async get(id: string): Promise<TaskModel | null> {
     const task = await this.taskModel.findById(id).exec();
-    return task ? this.convertToModel(task) : null;
+    return task ? TaskMapper.convertSchemaToModel(task) : null;
+    // return task ? this.convertToModel(task) : null;
   }
 
   async getByIdAndUserId(id: string, userId: string): Promise<TaskModel | null> {
     const task = await this.taskModel.findOne({ _id: id, users: userId }).exec();
-    return task ? this.convertToModel(task) : null;
+    return task ? TaskMapper.convertSchemaToModel(task) : null;
+    // return task ? this.convertToModel(task) : null;
   }
 
   async create(taskModel: TaskModel): Promise<TaskModel | null> {
@@ -43,7 +47,8 @@ export class TaskRepository implements ITaskRepository {
       createdAt: taskModel.createdAt,
     });
     const savedTask = await task.save();
-    return this.convertToModel(savedTask);
+    return TaskMapper.convertSchemaToModel(savedTask);
+    // return this.convertToModel(savedTask);
   }
 
   async update(taskModel: TaskModel): Promise<TaskModel | null> {
@@ -61,17 +66,18 @@ export class TaskRepository implements ITaskRepository {
       )
       .exec();
     
-    return updatedTask ? this.convertToModel(updatedTask) : null;
+    return updatedTask ? TaskMapper.convertSchemaToModel(updatedTask) : null;
   }
 
   async delete(id: string): Promise<TaskModel | null> {
     const deletedTask = await this.taskModel.findByIdAndDelete(id).exec();
-    return deletedTask ? this.convertToModel(deletedTask) : null;
+    return deletedTask ? TaskMapper.convertSchemaToModel(deletedTask) : null;
   }
 
   async deleteByIdAndUserId(id: string, userId: string): Promise<TaskModel | null> {
     const deletedTask = await this.taskModel.findOneAndDelete({ _id: id, users: userId }).exec();
-    return deletedTask ? this.convertToModel(deletedTask) : null;
+    return deletedTask ? TaskMapper.convertSchemaToModel(deletedTask) : null;
+    // return deletedTask ? this.convertToModel(deletedTask) : null;
   }
 
   private convertToModel(taskDocument: TaskDocument): TaskModel {
