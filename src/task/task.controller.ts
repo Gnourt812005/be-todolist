@@ -31,7 +31,6 @@ export class TaskController {
     @Req() request: Request,
   ): Promise<ResponseTaskDto[]> {
     const userId = request['userId'];
-
     return await this.taskService.findAllByUser(userId, queryCompleted);
   }
 

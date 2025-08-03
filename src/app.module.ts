@@ -15,6 +15,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { TimeLoggerInterceptor } from './time-logger/time-logger.interceptor';
 import { GlobalExceptionFilterFilter } from './global-exception-filter/global-exception-filter.filter';
 import { MyLoggerModule } from './my-logger/my-logger.module';
+import { FormatResponseInterceptor } from './format-response/format-response.interceptor';
 
 @Module({
   imports: [
@@ -51,12 +52,16 @@ import { MyLoggerModule } from './my-logger/my-logger.module';
     },
     {
       provide: APP_INTERCEPTOR,
+      useClass: FormatResponseInterceptor
+    },
+    {
+      provide: APP_INTERCEPTOR,
       useClass: TimeLoggerInterceptor
     },
     {
       provide: APP_FILTER,
       useClass: GlobalExceptionFilterFilter
-    }
+    },
   ],
 })
 export class AppModule {}
