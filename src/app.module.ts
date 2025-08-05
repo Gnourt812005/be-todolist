@@ -1,21 +1,19 @@
-import { MiddlewareConsumer, Module, NestModule, ValidationPipe } from '@nestjs/common';
+import { Module, ValidationPipe } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TaskModule } from './task/task.module';
-import { APP_GUARD } from '@nestjs/core';
 import { APP_PIPE } from '@nestjs/core';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { APP_FILTER } from '@nestjs/core';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
-import { ConfigModule } from '@nestjs/config';
-import { MongodbModule } from './mongodb/mongodb.module';
-import { AuthGuard } from './auth/auth.guard';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { TimeLoggerInterceptor } from './time-logger/time-logger.interceptor';
 import { GlobalExceptionFilterFilter } from './global-exception-filter/global-exception-filter.filter';
 import { MyLoggerModule } from './my-logger/my-logger.module';
 import { FormatResponseInterceptor } from './format-response/format-response.interceptor';
+import { MongooseModule } from '@nestjs/mongoose';
 
 @Module({
   imports: [
@@ -23,9 +21,12 @@ import { FormatResponseInterceptor } from './format-response/format-response.int
       isGlobal: true,
       envFilePath: '.env',
     }),
-    // MongooseModule.forRoot(process.env.DATABASE_URL as string),
-    MongodbModule.forRoot({
-      url: process.env.DATABASE_URL as string,
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.get("DATABASE_URL")
+      }),
+      inject: [ConfigService]
     }),
     TaskModule,
     UserModule,
@@ -40,10 +41,6 @@ import { FormatResponseInterceptor } from './format-response/format-response.int
   controllers: [AppController],
   providers: [
     AppService,
-    // {
-    //   provide: APP_GUARD,
-    //   useClass: AuthGuard,
-    // },
     {
       provide: APP_PIPE,
       useFactory: () => new ValidationPipe({
